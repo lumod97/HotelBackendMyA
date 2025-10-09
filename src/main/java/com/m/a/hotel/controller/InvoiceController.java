@@ -1,6 +1,6 @@
 package com.m.a.hotel.controller;
 
-import com.m.a.hotel.model.Invoice;
+import com.m.a.hotel.entity.Invoice;
 import com.m.a.hotel.service.InvoiceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

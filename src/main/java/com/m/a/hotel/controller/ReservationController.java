@@ -1,6 +1,6 @@
 package com.m.a.hotel.controller;
 
-import com.m.a.hotel.model.Reservation;
+import com.m.a.hotel.entity.Reservation;
 import com.m.a.hotel.service.ReservationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

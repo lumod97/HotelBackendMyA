@@ -1,4 +1,4 @@
-package com.m.a.hotel.model;
+package com.m.a.hotel.entity;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

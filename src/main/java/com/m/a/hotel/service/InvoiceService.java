@@ -1,9 +1,9 @@
 package com.m.a.hotel.service;
 
-import com.m.a.hotel.model.Invoice;
-import com.m.a.hotel.model.Reservation;
-import com.m.a.hotel.repository.InvoiceRepository;
-import com.m.a.hotel.repository.ReservationRepository;
+import com.m.a.hotel.entity.Invoice;
+import com.m.a.hotel.entity.Reservation;
+import com.m.a.hotel.dao.InvoiceDao;
+import com.m.a.hotel.dao.ReservationDao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,15 +14,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InvoiceService {
 
-    private final InvoiceRepository invoiceRepository;
-    private final ReservationRepository reservationRepository;
+    private final InvoiceDao invoiceDao;
+    private final ReservationDao reservationDao;
 
     public List<Invoice> getAllInvoices() {
-        return invoiceRepository.findAll();
+        return invoiceDao.findAll();
     }
 
     public Invoice generateInvoice(Long reservationId) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+        Reservation reservation = reservationDao.findById(reservationId)
                 .orElseThrow(() -> new IllegalStateException("Reserva no encontrada"));
 
         Invoice invoice = Invoice.builder()
@@ -32,18 +32,18 @@ public class InvoiceService {
                 .status("PENDIENTE")
                 .build();
 
-        return invoiceRepository.save(invoice);
+        return invoiceDao.save(invoice);
     }
 
     public List<Invoice> getInvoicesByGuest(Long guestId) {
-        return invoiceRepository.findByReservationGuestId(guestId);
+        return invoiceDao.findByReservationGuestId(guestId);
     }
 
     public Invoice markAsPaid(Long invoiceId) {
-        Invoice invoice = invoiceRepository.findById(invoiceId)
+        Invoice invoice = invoiceDao.findById(invoiceId)
                 .orElseThrow(() -> new IllegalStateException("Factura no encontrada"));
 
         invoice.setStatus("PAGADO");
-        return invoiceRepository.save(invoice);
+        return invoiceDao.save(invoice);
     }
 }

@@ -1,6 +1,6 @@
-package com.m.a.hotel.repository;
+package com.m.a.hotel.dao;
 
-import com.m.a.hotel.model.Reservation;
+import com.m.a.hotel.entity.Reservation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Repository
-public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+public interface ReservationDao extends JpaRepository<Reservation, Long> {
     List<Reservation> findByRoomId(Long roomId);
 
     @Query("""

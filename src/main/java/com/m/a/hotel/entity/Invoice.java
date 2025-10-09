@@ -1,4 +1,4 @@
-package com.m.a.hotel.model;
+package com.m.a.hotel.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;

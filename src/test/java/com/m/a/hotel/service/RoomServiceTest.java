@@ -1,6 +1,6 @@
 package com.m.a.hotel.service;
 
-import com.m.a.hotel.model.Room;
+import com.m.a.hotel.entity.Room;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

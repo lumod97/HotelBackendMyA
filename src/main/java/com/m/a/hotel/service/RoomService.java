@@ -1,7 +1,7 @@
 package com.m.a.hotel.service;
 
-import com.m.a.hotel.model.Room;
-import com.m.a.hotel.repository.RoomRepository;
+import com.m.a.hotel.entity.Room;
+import com.m.a.hotel.dao.RoomDao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -11,13 +11,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RoomService {
 
-    private final RoomRepository roomRepository;
+    private final RoomDao roomDao;
 
     public List<Room> getAllRooms() {
-        return roomRepository.findAll();
+        return roomDao.findAll();
     }
 
     public Room saveRoom(Room room) {
-        return roomRepository.save(room);
+        return roomDao.save(room);
     }
 }

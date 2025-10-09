@@ -1,12 +1,12 @@
 package com.m.a.hotel.service;
 
 import com.m.a.hotel.controller.NotificationController;
-import com.m.a.hotel.model.Guest;
-import com.m.a.hotel.model.Reservation;
-import com.m.a.hotel.model.Room;
-import com.m.a.hotel.repository.GuestRepository;
-import com.m.a.hotel.repository.ReservationRepository;
-import com.m.a.hotel.repository.RoomRepository;
+import com.m.a.hotel.entity.Guest;
+import com.m.a.hotel.entity.Reservation;
+import com.m.a.hotel.entity.Room;
+import com.m.a.hotel.dao.GuestDao;
+import com.m.a.hotel.dao.ReservationDao;
+import com.m.a.hotel.dao.RoomDao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,21 +18,21 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReservationService {
 
-    private final RoomRepository roomRepository;
-    private final GuestRepository guestRepository;
+    private final RoomDao roomDao;
+    private final GuestDao guestDao;
 
     private final NotificationController notificationController;
 
-    private final ReservationRepository reservationRepository;
+    private final ReservationDao reservationDao;
 
     private final InvoiceService invoiceService;
 
     public List<Reservation> getAllReservations() {
-        return reservationRepository.findAll();
+        return reservationDao.findAll();
     }
 
     public Reservation saveReservation(Reservation reservation) {
-        List<Reservation> conflicts = reservationRepository.findConflictingReservations(
+        List<Reservation> conflicts = reservationDao.findConflictingReservations(
                 reservation.getRoom().getId(),
                 reservation.getCheckInDate(),
                 reservation.getCheckOutDate()
@@ -43,10 +43,10 @@ public class ReservationService {
         }
 
 
-        Room room = roomRepository.findById(reservation.getRoom().getId())
+        Room room = roomDao.findById(reservation.getRoom().getId())
                 .orElseThrow(() -> new IllegalStateException("Habitación no encontrada"));
 
-        Guest guest = guestRepository.findById(reservation.getGuest().getId())
+        Guest guest = guestDao.findById(reservation.getGuest().getId())
                 .orElseThrow(() -> new IllegalStateException("Huésped no encontrado"));
 
         conflicts.removeIf(r -> "FINALIZADA".equals(r.getStatus()));
@@ -67,11 +67,11 @@ public class ReservationService {
 
         reservation.setStatus("PENDIENTE");
 
-        return reservationRepository.save(reservation);
+        return reservationDao.save(reservation);
     }
 
     public Reservation checkIn(Long reservationId) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+        Reservation reservation = reservationDao.findById(reservationId)
                 .orElseThrow(() -> new IllegalStateException("Reserva no encontrada"));
 
         if (LocalDate.now().isBefore(reservation.getCheckInDate())) {
@@ -85,11 +85,11 @@ public class ReservationService {
         reservation.setStatus("ACTIVA");
         reservation.setActualCheckInDate(LocalDate.now());
         notificationController.sendCheckInNotification(reservationId);
-        return reservationRepository.save(reservation);
+        return reservationDao.save(reservation);
     }
 
     public Reservation checkOut(Long reservationId) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+        Reservation reservation = reservationDao.findById(reservationId)
                 .orElseThrow(() -> new IllegalStateException("Reserva no encontrada"));
 
         if (!"ACTIVA".equals(reservation.getStatus())) {
@@ -101,11 +101,11 @@ public class ReservationService {
 
         invoiceService.generateInvoice(reservationId);
         notificationController.sendCheckOutNotification(reservationId);
-        return reservationRepository.save(reservation);
+        return reservationDao.save(reservation);
     }
 
     public Reservation updatePlannedCheckInDate(Long reservationId, LocalDate newDate) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+        Reservation reservation = reservationDao.findById(reservationId)
                 .orElseThrow(() -> new IllegalStateException("Reserva no encontrada"));
 
         if (!"PENDIENTE".equals(reservation.getStatus())) {
@@ -124,11 +124,11 @@ public class ReservationService {
         );
         reservation.setTotalPrice(nights * reservation.getRoom().getPrice());
 
-        return reservationRepository.save(reservation);
+        return reservationDao.save(reservation);
     }
 
     public Reservation updatePlannedCheckOutDate(Long reservationId, LocalDate newDate) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+        Reservation reservation = reservationDao.findById(reservationId)
                 .orElseThrow(() -> new IllegalStateException("Reserva no encontrada"));
 
         if (!"PENDIENTE".equals(reservation.getStatus())) {
@@ -144,11 +144,11 @@ public class ReservationService {
         long nights = ChronoUnit.DAYS.between(reservation.getCheckInDate(), newDate);
         reservation.setTotalPrice(nights * reservation.getRoom().getPrice());
 
-        return reservationRepository.save(reservation);
+        return reservationDao.save(reservation);
     }
 
     public Reservation updateActualCheckInDate(Long reservationId, LocalDate newDate) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+        Reservation reservation = reservationDao.findById(reservationId)
                 .orElseThrow(() -> new IllegalStateException("Reserva no encontrada"));
 
         if (!"ACTIVA".equals(reservation.getStatus())) {
@@ -163,11 +163,11 @@ public class ReservationService {
         );
         reservation.setTotalPrice(nights * reservation.getRoom().getPrice());
 
-        return reservationRepository.save(reservation);
+        return reservationDao.save(reservation);
     }
 
     public Reservation updateActualCheckOutDate(Long reservationId, LocalDate newDate) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+        Reservation reservation = reservationDao.findById(reservationId)
                 .orElseThrow(() -> new IllegalStateException("Reserva no encontrada"));
 
         if (!"FINALIZADA".equals(reservation.getStatus())) {
@@ -182,7 +182,7 @@ public class ReservationService {
         );
         reservation.setTotalPrice(nights * reservation.getRoom().getPrice());
 
-        return reservationRepository.save(reservation);
+        return reservationDao.save(reservation);
     }
 
 }
